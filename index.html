@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Interaktif Bahasa Indonesia</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes sparkle {
+            0% { opacity: 0; transform: scale(0) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1) rotate(180deg); }
+            100% { opacity: 0; transform: scale(0) rotate(360deg); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bounce { animation: bounce 2s infinite; }
+        .pulse { animation: pulse 2s infinite; }
+        .sparkle { animation: sparkle 1s ease-in-out; }
+        .shake { animation: shake 0.5s ease-in-out; }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="min-h-full gradient-bg font-sans"><!-- Navigation Bar -->
+  <nav class="bg-white shadow-lg p-4">
+   <div class="flex justify-between items-center">
+    <div class="flex items-center space-x-2"><span class="text-2xl">📚</span>
+     <h1 class="text-xl font-bold text-purple-800" id="nav-title">Kuis Interaktif Bahasa Indonesia</h1>
+    </div>
+    <div class="flex space-x-3"><button onclick="showHome()" class="p-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors btn-hover" title="Home"> 🏠 </button> <button onclick="showSettings()" class="p-2 bg-green-500 text-white rounded-full hover:bg-green-600 transition-colors btn-hover" title="Pengaturan"> ⚙️ </button> <button onclick="showHelp()" class="p-2 bg-yellow-500 text-white rounded-full hover:bg-yellow-600 transition-colors btn-hover" title="Bantuan"> ❓ </button> <button onclick="showAdminLogin()" class="p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors btn-hover" title="Admin"> 🔑 </button>
+    </div>
+   </div>
+  </nav><!-- Main Container -->
+  <div class="container mx-auto px-4 py-8"><!-- Home Screen -->
+   <div id="home-screen" class="text-center fade-in">
+    <div class="bg-white rounded-3xl p-8 card-shadow max-w-2xl mx-auto">
+     <div class="bounce mb-6"><span class="text-8xl">🎯</span>
+     </div>
+     <h1 class="text-4xl font-bold text-purple-800 mb-4" id="main-title">Kuis Interaktif Bahasa Indonesia</h1>
+     <h2 class="text-2xl text-purple-600 mb-8" id="main-subtitle">Kalimat Persuasif &amp; Argumentatif</h2>
+     <div class="space-y-4 mb-8">
+      <div><label for="student-name" class="block text-left text-lg font-semibold text-gray-700 mb-2">Nama Siswa:</label> <input type="text" id="student-name" class="w-full p-4 border-2 border-purple-300 rounded-xl text-lg focus:border-purple-500 focus:outline-none" placeholder="Masukkan nama kamu...">
+      </div>
+      <div><label for="student-class" class="block text-left text-lg font-semibold text-gray-700 mb-2">Kelas:</label> <input type="text" id="student-class" class="w-full p-4 border-2 border-purple-300 rounded-xl text-lg focus:border-purple-500 focus:outline-none" placeholder="Contoh: 6A">
+      </div>
+     </div><button id="start-quiz-btn" onclick="startQuiz()" disabled class="w-full bg-gray-400 text-white text-xl font-bold py-4 px-8 rounded-xl cursor-not-allowed transition-all duration-300"> Mulai Kuis 🚀 </button>
+     <p class="text-purple-600 mt-4" id="welcome-msg">Selamat datang di kuis seru!</p>
+    </div>
+   </div><!-- Quiz Screen -->
+   <div id="quiz-screen" class="hidden">
+    <div class="bg-white rounded-3xl p-8 card-shadow max-w-4xl mx-auto"><!-- Progress Bar -->
+     <div class="mb-6">
+      <div class="flex justify-between items-center mb-2"><span class="text-lg font-semibold text-purple-800" id="progress-text">Soal 1 dari 10</span> <span class="text-lg font-semibold text-purple-800" id="score-display">Skor: 0</span>
+      </div>
+      <div class="w-full bg-gray-200 rounded-full h-4">
+       <div id="progress-bar" class="bg-gradient-to-r from-purple-500 to-pink-500 h-4 rounded-full progress-bar" style="width: 10%"></div>
+      </div>
+     </div><!-- Question -->
+     <div class="text-center mb-8">
+      <div class="text-6xl mb-4" id="question-emoji">
+       🤔
+      </div>
+      <h3 class="text-2xl font-bold text-gray-800 mb-6" id="question-text"></h3>
+     </div><!-- Answer Options -->
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="answer-options"><!-- Options will be generated here -->
+     </div><!-- Feedback -->
+     <div id="feedback" class="hidden text-center mt-6">
+      <div id="feedback-icon" class="text-6xl mb-4"></div>
+      <p id="feedback-text" class="text-2xl font-bold"></p>
+     </div>
+    </div>
+   </div><!-- Results Screen -->
+   <div id="results-screen" class="hidden text-center">
+    <div class="bg-white rounded-3xl p-8 card-shadow max-w-2xl mx-auto">
+     <div class="text-8xl mb-6" id="result-emoji">
+      🎉
+     </div>
+     <h2 class="text-3xl font-bold text-purple-800 mb-4" id="congratulations-text">Selamat!</h2>
+     <div class="text-6xl font-bold text-purple-600 mb-4" id="final-score">
+      8/10
+     </div>
+     <p class="text-xl text-gray-700 mb-8" id="motivation-message">Bagus! Tingkatkan lagi pemahamanmu!</p>
+     <div class="space-y-4"><button onclick="restartQuiz()" class="w-full bg-purple-500 text-white text-xl font-bold py-4 px-8 rounded-xl hover:bg-purple-600 transition-colors btn-hover"> Ulangi Kuis 🔄 </button> <button onclick="showHome()" class="w-full bg-blue-500 text-white text-xl font-bold py-4 px-8 rounded-xl hover:bg-blue-600 transition-colors btn-hover"> Kembali ke Beranda 🏠 </button>
+     </div>
+    </div>
+   </div><!-- Admin Screen -->
+   <div id="admin-screen" class="hidden">
+    <div class="bg-white rounded-3xl p-8 card-shadow">
+     <div class="flex justify-between items-center mb-6">
+      <h2 class="text-3xl font-bold text-purple-800">Panel Admin 👨‍💼</h2><button onclick="showHome()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors"> Kembali </button>
+     </div>
+     <div class="mb-6"><button onclick="showAddQuestion()" class="bg-green-500 text-white px-6 py-3 rounded-lg hover:bg-green-600 transition-colors btn-hover"> ➕ Tambah Soal Baru </button>
+     </div>
+     <div class="overflow-x-auto">
+      <table class="w-full border-collapse border border-gray-300">
+       <thead>
+        <tr class="bg-purple-100">
+         <th class="border border-gray-300 p-3 text-left">No</th>
+         <th class="border border-gray-300 p-3 text-left">Pertanyaan</th>
+         <th class="border border-gray-300 p-3 text-left">Tingkat</th>
+         <th class="border border-gray-300 p-3 text-left">Aksi</th>
+        </tr>
+       </thead>
+       <tbody id="questions-table"><!-- Questions will be loaded here -->
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+  </div><!-- Modals --> <!-- Admin Login Modal -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center z-50">
+   <div class="bg-white rounded-2xl p-8 max-w-md mx-4 card-shadow">
+    <h3 class="text-2xl font-bold text-purple-800 mb-6 text-center">Login Admin 🔐</h3>
+    <div class="mb-4"><label class="block text-gray-700 font-semibold mb-2">Password:</label> <input type="password" id="admin-password" class="w-full p-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Masukkan password...">
+    </div>
+    <div class="flex space-x-4"><button onclick="adminLogin()" class="flex-1 bg-purple-500 text-white py-3 rounded-lg hover:bg-purple-600 transition-colors"> Login </button> <button onclick="closeModal('admin-login-modal')" class="flex-1 bg-gray-500 text-white py-3 rounded-lg hover:bg-gray-600 transition-colors"> Batal </button>
+    </div>
+   </div>
+  </div><!-- Settings Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center z-50">
+   <div class="bg-white rounded-2xl p-8 max-w-md mx-4 card-shadow">
+    <h3 class="text-2xl font-bold text-purple-800 mb-6 text-center">Pengaturan ⚙️</h3>
+    <div class="space-y-4">
+     <div><label class="block text-gray-700 font-semibold mb-2">Volume Musik:</label> <input type="range" id="volume-slider" min="0" max="100" value="50" class="w-full"> <span class="text-sm text-gray-600">Volume: <span id="volume-display">50</span>%</span>
+     </div>
+     <div><label class="block text-gray-700 font-semibold mb-2">Tema Tampilan:</label> <select id="theme-selector" class="w-full p-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none"> <option value="default">Default (Ungu)</option> <option value="blue">Biru</option> <option value="green">Hijau</option> <option value="pink">Pink</option> </select>
+     </div>
+    </div>
+    <div class="flex space-x-4 mt-6"><button onclick="saveSettings()" class="flex-1 bg-purple-500 text-white py-3 rounded-lg hover:bg-purple-600 transition-colors"> Simpan </button> <button onclick="closeModal('settings-modal')" class="flex-1 bg-gray-500 text-white py-3 rounded-lg hover:bg-gray-600 transition-colors"> Tutup </button>
+    </div>
+   </div>
+  </div><!-- Help Modal -->
+  <div id="help-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center z-50">
+   <div class="bg-white rounded-2xl p-8 max-w-2xl mx-4 card-shadow max-h-96 overflow-y-auto">
+    <h3 class="text-2xl font-bold text-purple-800 mb-6 text-center">Bantuan &amp; Panduan 📖</h3>
+    <div class="space-y-6">
+     <div>
+      <h4 class="text-lg font-bold text-purple-600 mb-2">🎮 Cara Bermain:</h4>
+      <ul class="list-disc list-inside text-gray-700 space-y-1">
+       <li>Masukkan nama dan kelas kamu</li>
+       <li>Klik "Mulai Kuis" untuk memulai</li>
+       <li>Pilih jawaban yang paling tepat</li>
+       <li>Lihat skor akhir dan pesan motivasi</li>
+      </ul>
+     </div>
+     <div>
+      <h4 class="text-lg font-bold text-purple-600 mb-2">📝 Tentang Kalimat Persuasif:</h4>
+      <p class="text-gray-700">Kalimat persuasif adalah kalimat yang bertujuan mengajak, membujuk, atau mempengaruhi pembaca untuk melakukan sesuatu. Contoh: "Ayo, buanglah sampah pada tempatnya!"</p>
+     </div>
+     <div>
+      <h4 class="text-lg font-bold text-purple-600 mb-2">💭 Tentang Kalimat Argumentatif:</h4>
+      <p class="text-gray-700">Kalimat argumentatif adalah kalimat yang menyampaikan pendapat dengan disertai alasan atau bukti yang logis. Contoh: "Menurut penelitian, olahraga rutin meningkatkan kesehatan."</p>
+     </div>
+    </div><button onclick="closeModal('help-modal')" class="w-full bg-purple-500 text-white py-3 rounded-lg hover:bg-purple-600 transition-colors mt-6"> Tutup </button>
+   </div>
+  </div><!-- Add/Edit Question Modal -->
+  <div id="question-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center z-50">
+   <div class="bg-white rounded-2xl p-8 max-w-2xl mx-4 card-shadow max-h-96 overflow-y-auto">
+    <h3 class="text-2xl font-bold text-purple-800 mb-6 text-center" id="question-modal-title">Tambah Soal Baru</h3>
+    <form id="question-form" class="space-y-4">
+     <div><label class="block text-gray-700 font-semibold mb-2">Pertanyaan:</label> <textarea id="question-input" class="w-full p-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" rows="3" placeholder="Masukkan pertanyaan..."></textarea>
+     </div>
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div><label class="block text-gray-700 font-semibold mb-2">Pilihan A:</label> <input type="text" id="option-a" class="w-full p-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Pilihan A">
+      </div>
+      <div><label class="block text-gray-700 font-semibold mb-2">Pilihan B:</label> <input type="text" id="option-b" class="w-full p-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Pilihan B">
+      </div>
+      <div><label class="block text-gray-700 font-semibold mb-2">Pilihan C:</label> <input type="text" id="option-c" class="w-full p-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Pilihan C">
+      </div>
+      <div><label class="block text-gray-700 font-semibold mb-2">Pilihan D:</label> <input type="text" id="option-d" class="w-full p-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Pilihan D">
+      </div>
+     </div>
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div><label class="block text-gray-700 font-semibold mb-2">Jawaban Benar:</label> <select id="correct-answer" class="w-full p-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none"> <option value="0">A</option> <option value="1">B</option> <option value="2">C</option> <option value="3">D</option> </select>
+      </div>
+      <div><label class="block text-gray-700 font-semibold mb-2">Tingkat Kesulitan:</label> <select id="difficulty-level" class="w-full p-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none"> <option value="mudah">Mudah</option> <option value="sedang">Sedang</option> <option value="sulit">Sulit</option> </select>
+      </div>
+     </div>
+    </form>
+    <div class="flex space-x-4 mt-6"><button onclick="saveQuestion()" class="flex-1 bg-green-500 text-white py-3 rounded-lg hover:bg-green-600 transition-colors"> Simpan </button> <button onclick="closeModal('question-modal')" class="flex-1 bg-gray-500 text-white py-3 rounded-lg hover:bg-gray-600 transition-colors"> Batal </button>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Global variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let studentName = '';
+        let studentClass = '';
+        let questions = [];
+        let isAdmin = false;
+        let editingQuestionId = null;
+        let currentData = [];
+
+        // Default configuration
+        const defaultConfig = {
+            quiz_title: "Kuis Interaktif Bahasa Indonesia",
+            quiz_subtitle: "Kalimat Persuasif & Argumentatif",
+            welcome_message: "Selamat datang di kuis seru!",
+            primary_color: "#8b5cf6",
+            secondary_color: "#a855f7",
+            background_color: "#f3f4f6",
+            text_color: "#374151",
+            accent_color: "#ec4899"
+        };
+
+        // Default questions
+        const defaultQuestions = [
+            {
+                id: "q1",
+                question: "Kalimat yang bertujuan mengajak seseorang disebut kalimat …",
+                options: ["Naratif", "Deskriptif", "Persuasif", "Eksposisi"],
+                correct_answer: 2,
+                difficulty: "mudah"
+            },
+            {
+                id: "q2",
+                question: "Ciri utama kalimat persuasif adalah …",
+                options: ["Menjelaskan sesuatu secara rinci", "Mengajak atau membujuk pembaca", "Menceritakan pengalaman", "Memberi perintah"],
+                correct_answer: 1,
+                difficulty: "mudah"
+            },
+            {
+                id: "q3",
+                question: "Kalimat \"Ayo, buanglah sampah pada tempatnya!\" termasuk jenis kalimat …",
+                options: ["Argumentatif", "Imperatif", "Persuasif", "Interogatif"],
+                correct_answer: 2,
+                difficulty: "mudah"
+            },
+            {
+                id: "q4",
+                question: "Tujuan kalimat argumentatif adalah …",
+                options: ["Menghibur pembaca", "Mempengaruhi dengan alasan logis", "Menjelaskan proses", "Menyampaikan cerita"],
+                correct_answer: 1,
+                difficulty: "sedang"
+            },
+            {
+                id: "q5",
+                question: "Kalimat berikut yang termasuk argumentatif adalah …",
+                options: ["\"Marilah kita menjaga kebersihan lingkungan.\"", "\"Menurut penelitian, olahraga rutin meningkatkan kesehatan.\"", "\"Ayo, biasakan sarapan pagi setiap hari!\"", "\"Kebun itu sangat indah dan bersih.\""],
+                correct_answer: 1,
+                difficulty: "sedang"
+            },
+            {
+                id: "q6",
+                question: "Kalimat \"Kita sebaiknya rajin membaca agar wawasan luas.\" termasuk kalimat …",
+                options: ["Argumentatif", "Persuasif", "Naratif", "Eksposisi"],
+                correct_answer: 1,
+                difficulty: "sedang"
+            },
+            {
+                id: "q7",
+                question: "Dalam kalimat argumentatif, penulis biasanya menyertakan …",
+                options: ["Cerita rakyat", "Bukti dan alasan logis", "Perintah", "Ajakan langsung"],
+                correct_answer: 1,
+                difficulty: "sedang"
+            },
+            {
+                id: "q8",
+                question: "Kalimat \"Jika siswa membuang sampah sembarangan, sekolah akan menjadi kotor.\" menunjukkan …",
+                options: ["Fakta yang mendukung argumen", "Ajakan langsung", "Kalimat perintah", "Kalimat interogatif"],
+                correct_answer: 0,
+                difficulty: "sulit"
+            },
+            {
+                id: "q9",
+                question: "Perbedaan utama antara kalimat persuasif dan argumentatif adalah …",
+                options: ["Persuasif mengajak, argumentatif memberi alasan logis", "Persuasif menjelaskan, argumentatif menghibur", "Persuasif menyuruh, argumentatif melarang", "Persuasif menguraikan, argumentatif menilai"],
+                correct_answer: 0,
+                difficulty: "sulit"
+            },
+            {
+                id: "q10",
+                question: "Pilih kalimat yang paling menunjukkan gaya argumentatif:",
+                options: ["\"Ayo gunakan sepeda agar badan sehat!\"", "\"Karena polusi meningkat, penggunaan kendaraan ramah lingkungan sangat penting.\"", "\"Buanglah sampah pada tempatnya!\"", "\"Lingkungan sekolah kami sangat bersih.\""],
+                correct_answer: 1,
+                difficulty: "sulit"
+            }
+        ];
+
+        // Data SDK handler
+        const dataHandler = {
+            onDataChanged(data) {
+                currentData = data;
+                if (isAdmin) {
+                    loadQuestionsTable();
+                }
+            }
+        };
+
+        // Initialize app
+        async function initApp() {
+            // Initialize Data SDK
+            if (window.dataSdk) {
+                const initResult = await window.dataSdk.init(dataHandler);
+                if (!initResult.isOk) {
+                    console.error("Failed to initialize data SDK");
+                }
+            }
+
+            // Initialize Element SDK
+            if (window.elementSdk) {
+                await window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange: async (config) => {
+                        document.getElementById('nav-title').textContent = config.quiz_title || defaultConfig.quiz_title;
+                        document.getElementById('main-title').textContent = config.quiz_title || defaultConfig.quiz_title;
+                        document.getElementById('main-subtitle').textContent = config.quiz_subtitle || defaultConfig.quiz_subtitle;
+                        document.getElementById('welcome-msg').textContent = config.welcome_message || defaultConfig.welcome_message;
+                        
+                        // Apply colors
+                        document.documentElement.style.setProperty('--primary-color', config.primary_color || defaultConfig.primary_color);
+                        document.documentElement.style.setProperty('--secondary-color', config.secondary_color || defaultConfig.secondary_color);
+                        document.documentElement.style.setProperty('--background-color', config.background_color || defaultConfig.background_color);
+                        document.documentElement.style.setProperty('--text-color', config.text_color || defaultConfig.text_color);
+                        document.documentElement.style.setProperty('--accent-color', config.accent_color || defaultConfig.accent_color);
+                    },
+                    mapToCapabilities: (config) => ({
+                        recolorables: [
+                            {
+                                get: () => config.primary_color || defaultConfig.primary_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ primary_color: value });
+                                    }
+                                }
+                            },
+                            {
+                                get: () => config.secondary_color || defaultConfig.secondary_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ secondary_color: value });
+                                    }
+                                }
+                            },
+                            {
+                                get: () => config.background_color || defaultConfig.background_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ background_color: value });
+                                    }
+                                }
+                            },
+                            {
+                                get: () => config.text_color || defaultConfig.text_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ text_color: value });
+                                    }
+                                }
+                            },
+                            {
+                                get: () => config.accent_color || defaultConfig.accent_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ accent_color: value });
+                                    }
+                                }
+                            }
+                        ],
+                        borderables: [],
+                        fontEditable: undefined,
+                        fontSizeable: undefined
+                    }),
+                    mapToEditPanelValues: (config) => new Map([
+                        ["quiz_title", config.quiz_title || defaultConfig.quiz_title],
+                        ["quiz_subtitle", config.quiz_subtitle || defaultConfig.quiz_subtitle],
+                        ["welcome_message", config.welcome_message || defaultConfig.welcome_message]
+                    ])
+                });
+            }
+
+            // Load questions from reference data
+            questions = [...defaultQuestions];
+            
+            // Setup event listeners
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            const nameInput = document.getElementById('student-name');
+            const classInput = document.getElementById('student-class');
+            const startBtn = document.getElementById('start-quiz-btn');
+
+            function checkInputs() {
+                if (nameInput.value.trim() && classInput.value.trim()) {
+                    startBtn.disabled = false;
+                    startBtn.className = "w-full bg-purple-500 text-white text-xl font-bold py-4 px-8 rounded-xl hover:bg-purple-600 transition-all duration-300 btn-hover pulse";
+                } else {
+                    startBtn.disabled = true;
+                    startBtn.className = "w-full bg-gray-400 text-white text-xl font-bold py-4 px-8 rounded-xl cursor-not-allowed transition-all duration-300";
+                }
+            }
+
+            nameInput.addEventListener('input', checkInputs);
+            classInput.addEventListener('input', checkInputs);
+
+            // Volume slider
+            const volumeSlider = document.getElementById('volume-slider');
+            const volumeDisplay = document.getElementById('volume-display');
+            
+            volumeSlider.addEventListener('input', function() {
+                volumeDisplay.textContent = this.value;
+            });
+        }
+
+        // Navigation functions
+        function showHome() {
+            hideAllScreens();
+            document.getElementById('home-screen').classList.remove('hidden');
+            document.getElementById('home-screen').classList.add('fade-in');
+        }
+
+        function showSettings() {
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function showHelp() {
+            document.getElementById('help-modal').classList.remove('hidden');
+        }
+
+        function showAdminLogin() {
+            document.getElementById('admin-login-modal').classList.remove('hidden');
+            document.getElementById('admin-password').value = '';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function hideAllScreens() {
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('admin-screen').classList.add('hidden');
+        }
+
+        // Admin functions
+        function adminLogin() {
+            const password = document.getElementById('admin-password').value;
+            if (password === 'admin123') {
+                isAdmin = true;
+                closeModal('admin-login-modal');
+                showAdminPanel();
+            } else {
+                showToast('Password salah! 🚫', 'error');
+            }
+        }
+
+        function showAdminPanel() {
+            hideAllScreens();
+            document.getElementById('admin-screen').classList.remove('hidden');
+            loadQuestionsTable();
+        }
+
+        function loadQuestionsTable() {
+            const tbody = document.getElementById('questions-table');
+            tbody.innerHTML = '';
+
+            // Combine default questions with custom questions from data
+            const allQuestions = [...defaultQuestions];
+            currentData.forEach(customQ => {
+                if (customQ.question) {
+                    allQuestions.push({
+                        id: customQ.__backendId,
+                        question: customQ.question,
+                        options: JSON.parse(customQ.options || '[]'),
+                        correct_answer: customQ.correct_answer,
+                        difficulty: customQ.difficulty
+                    });
+                }
+            });
+
+            allQuestions.forEach((q, index) => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                
+                const isDefault = defaultQuestions.some(dq => dq.id === q.id);
+                
+                row.innerHTML = `
+                    <td class="border border-gray-300 p-3">${index + 1}</td>
+                    <td class="border border-gray-300 p-3">${q.question.substring(0, 50)}...</td>
+                    <td class="border border-gray-300 p-3">
+                        <span class="px-2 py-1 rounded text-sm ${
+                            q.difficulty === 'mudah' ? 'bg-green-100 text-green-800' :
+                            q.difficulty === 'sedang' ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-red-100 text-red-800'
+                        }">${q.difficulty}</span>
+                    </td>
+                    <td class="border border-gray-300 p-3">
+                        ${!isDefault ? `
+                            <button onclick="editQuestion('${q.id}')" class="bg-blue-500 text-white px-3 py-1 rounded mr-2 hover:bg-blue-600 transition-colors">
+                                ✏️ Edit
+                            </button>
+                            <button onclick="deleteQuestion('${q.id}')" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 transition-colors">
+                                🗑️ Hapus
+                            </button>
+                        ` : `
+                            <span class="text-gray-500 text-sm">Soal Default</span>
+                        `}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function showAddQuestion() {
+            editingQuestionId = null;
+            document.getElementById('question-modal-title').textContent = 'Tambah Soal Baru';
+            clearQuestionForm();
+            document.getElementById('question-modal').classList.remove('hidden');
+        }
+
+        function editQuestion(questionId) {
+            const question = currentData.find(q => q.__backendId === questionId);
+            if (!question) return;
+
+            editingQuestionId = questionId;
+            document.getElementById('question-modal-title').textContent = 'Edit Soal';
+            
+            document.getElementById('question-input').value = question.question;
+            const options = JSON.parse(question.options || '[]');
+            document.getElementById('option-a').value = options[0] || '';
+            document.getElementById('option-b').value = options[1] || '';
+            document.getElementById('option-c').value = options[2] || '';
+            document.getElementById('option-d').value = options[3] || '';
+            document.getElementById('correct-answer').value = question.correct_answer;
+            document.getElementById('difficulty-level').value = question.difficulty;
+            
+            document.getElementById('question-modal').classList.remove('hidden');
+        }
+
+        async function deleteQuestion(questionId) {
+            const question = currentData.find(q => q.__backendId === questionId);
+            if (!question) return;
+
+            // Show inline confirmation
+            const confirmBtn = event.target;
+            const originalText = confirmBtn.innerHTML;
+            confirmBtn.innerHTML = '❓ Yakin Hapus?';
+            confirmBtn.onclick = async () => {
+                if (window.dataSdk) {
+                    const result = await window.dataSdk.delete(question);
+                    if (result.isOk) {
+                        showToast('Soal berhasil dihapus! ✅', 'success');
+                    } else {
+                        showToast('Gagal menghapus soal! ❌', 'error');
+                    }
+                }
+            };
+
+            // Reset after 3 seconds
+            setTimeout(() => {
+                confirmBtn.innerHTML = originalText;
+                confirmBtn.onclick = () => deleteQuestion(questionId);
+            }, 3000);
+        }
+
+        async function saveQuestion() {
+            const questionText = document.getElementById('question-input').value.trim();
+            const optionA = document.getElementById('option-a').value.trim();
+            const optionB = document.getElementById('option-b').value.trim();
+            const optionC = document.getElementById('option-c').value.trim();
+            const optionD = document.getElementById('option-d').value.trim();
+            const correctAnswer = parseInt(document.getElementById('correct-answer').value);
+            const difficulty = document.getElementById('difficulty-level').value;
+
+            if (!questionText || !optionA || !optionB || !optionC || !optionD) {
+                showToast('Semua field harus diisi! ⚠️', 'warning');
+                return;
+            }
+
+            const questionData = {
+                id: editingQuestionId || `custom_${Date.now()}`,
+                question: questionText,
+                options: JSON.stringify([optionA, optionB, optionC, optionD]),
+                correct_answer: correctAnswer,
+                difficulty: difficulty
+            };
+
+            if (window.dataSdk) {
+                let result;
+                if (editingQuestionId) {
+                    const existingQuestion = currentData.find(q => q.__backendId === editingQuestionId);
+                    result = await window.dataSdk.update({
+                        ...existingQuestion,
+                        ...questionData
+                    });
+                } else {
+                    if (currentData.length >= 999) {
+                        showToast('Maksimal 999 soal tercapai! 🚫', 'error');
+                        return;
+                    }
+                    result = await window.dataSdk.create(questionData);
+                }
+
+                if (result.isOk) {
+                    showToast(editingQuestionId ? 'Soal berhasil diupdate! ✅' : 'Soal berhasil ditambahkan! ✅', 'success');
+                    closeModal('question-modal');
+                } else {
+                    showToast('Gagal menyimpan soal! ❌', 'error');
+                }
+            }
+        }
+
+        function clearQuestionForm() {
+            document.getElementById('question-input').value = '';
+            document.getElementById('option-a').value = '';
+            document.getElementById('option-b').value = '';
+            document.getElementById('option-c').value = '';
+            document.getElementById('option-d').value = '';
+            document.getElementById('correct-answer').value = '0';
+            document.getElementById('difficulty-level').value = 'mudah';
+        }
+
+        // Quiz functions
+        function startQuiz() {
+            studentName = document.getElementById('student-name').value.trim();
+            studentClass = document.getElementById('student-class').value.trim();
+            
+            if (!studentName || !studentClass) {
+                showToast('Nama dan kelas harus diisi! ⚠️', 'warning');
+                return;
+            }
+
+            // Combine default questions with custom questions
+            questions = [...defaultQuestions];
+            currentData.forEach(customQ => {
+                if (customQ.question) {
+                    questions.push({
+                        id: customQ.__backendId,
+                        question: customQ.question,
+                        options: JSON.parse(customQ.options || '[]'),
+                        correct_answer: customQ.correct_answer,
+                        difficulty: customQ.difficulty
+                    });
+                }
+            });
+
+            // Shuffle questions and take first 10
+            questions = shuffleArray(questions).slice(0, 10);
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            hideAllScreens();
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestionIndex];
+            if (!question) return;
+
+            // Update progress
+            document.getElementById('progress-text').textContent = `Soal ${currentQuestionIndex + 1} dari ${questions.length}`;
+            document.getElementById('score-display').textContent = `Skor: ${score}`;
+            document.getElementById('progress-bar').style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+            // Show question
+            document.getElementById('question-text').textContent = question.question;
+            
+            // Generate answer options
+            const optionsContainer = document.getElementById('answer-options');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'bg-white border-2 border-purple-300 p-4 rounded-xl text-left hover:border-purple-500 hover:bg-purple-50 transition-all duration-300 btn-hover';
+                button.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <span class="bg-purple-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">
+                            ${String.fromCharCode(65 + index)}
+                        </span>
+                        <span class="text-lg">${option}</span>
+                    </div>
+                `;
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+
+            // Hide feedback
+            document.getElementById('feedback').classList.add('hidden');
+        }
+
+        function selectAnswer(selectedIndex) {
+            const question = questions[currentQuestionIndex];
+            const isCorrect = selectedIndex === question.correct_answer;
+            
+            if (isCorrect) {
+                score++;
+                showFeedback(true);
+            } else {
+                showFeedback(false);
+            }
+
+            // Disable all buttons
+            const buttons = document.querySelectorAll('#answer-options button');
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === question.correct_answer) {
+                    btn.classList.add('bg-green-100', 'border-green-500');
+                } else if (index === selectedIndex && !isCorrect) {
+                    btn.classList.add('bg-red-100', 'border-red-500', 'shake');
+                }
+            });
+
+            // Auto advance after 2 seconds
+            setTimeout(() => {
+                nextQuestion();
+            }, 2000);
+        }
+
+        function showFeedback(isCorrect) {
+            const feedback = document.getElementById('feedback');
+            const icon = document.getElementById('feedback-icon');
+            const text = document.getElementById('feedback-text');
+
+            if (isCorrect) {
+                icon.textContent = '🎉';
+                icon.classList.add('sparkle');
+                text.textContent = 'Benar! Hebat sekali! 🌟';
+                text.className = 'text-2xl font-bold text-green-600';
+            } else {
+                icon.textContent = '😅';
+                icon.classList.add('shake');
+                text.textContent = 'Oops! Coba lagi ya! 💪';
+                text.className = 'text-2xl font-bold text-red-600';
+            }
+
+            feedback.classList.remove('hidden');
+            
+            // Remove animation classes after animation
+            setTimeout(() => {
+                icon.classList.remove('sparkle', 'shake');
+            }, 1000);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex >= questions.length) {
+                showResults();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            hideAllScreens();
+            document.getElementById('results-screen').classList.remove('hidden');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            
+            // Update congratulations text
+            document.getElementById('congratulations-text').textContent = `Selamat, ${studentName}!`;
+            document.getElementById('final-score').textContent = `${score}/${questions.length}`;
+            
+            // Show motivation message based on score
+            let message = '';
+            let emoji = '';
+            
+            if (score >= 9) {
+                message = 'Hebat! Kamu ahli kalimat persuasif dan argumentatif!';
+                emoji = '🏆';
+            } else if (score >= 7) {
+                message = 'Bagus! Tingkatkan lagi pemahamanmu!';
+                emoji = '🎉';
+            } else if (score >= 5) {
+                message = 'Lumayan! Coba ulangi lagi ya!';
+                emoji = '👍';
+            } else {
+                message = 'Yuk, belajar lagi dan coba sekali lagi!';
+                emoji = '📚';
+            }
+            
+            document.getElementById('motivation-message').textContent = message;
+            document.getElementById('result-emoji').textContent = emoji;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            startQuiz();
+        }
+
+        // Settings functions
+        function saveSettings() {
+            const volume = document.getElementById('volume-slider').value;
+            const theme = document.getElementById('theme-selector').value;
+            
+            // Apply theme (simplified)
+            applyTheme(theme);
+            
+            showToast('Pengaturan berhasil disimpan! ✅', 'success');
+            closeModal('settings-modal');
+        }
+
+        function applyTheme(theme) {
+            const root = document.documentElement;
+            
+            switch(theme) {
+                case 'blue':
+                    root.style.setProperty('--primary-color', '#3b82f6');
+                    root.style.setProperty('--secondary-color', '#60a5fa');
+                    break;
+                case 'green':
+                    root.style.setProperty('--primary-color', '#10b981');
+                    root.style.setProperty('--secondary-color', '#34d399');
+                    break;
+                case 'pink':
+                    root.style.setProperty('--primary-color', '#ec4899');
+                    root.style.setProperty('--secondary-color', '#f472b6');
+                    break;
+                default:
+                    root.style.setProperty('--primary-color', '#8b5cf6');
+                    root.style.setProperty('--secondary-color', '#a855f7');
+            }
+        }
+
+        // Utility functions
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `fixed top-4 right-4 z-50 p-4 rounded-lg text-white font-semibold shadow-lg transform transition-all duration-300 ${
+                type === 'success' ? 'bg-green-500' :
+                type === 'error' ? 'bg-red-500' :
+                type === 'warning' ? 'bg-yellow-500' :
+                'bg-blue-500'
+            }`;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize app when page loads
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99a29e8af238ce02',t:'MTc2MjQxMTQzNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
